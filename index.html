@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Savings Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-white text-black p-6">
+    <h1 class="text-2xl font-bold mb-4">Savings Manager(skks-a)</h1>
+    <!-- Form -->
+    <form id="savings-form" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <!-- Month Input (Text) -->
+      <input
+        type="text"
+        id="month"
+        name="month"
+        placeholder="Month (e.g., June 2025)"
+        pattern="^(January|February|March|April|May|June|July|August|September|October|November|December) \d{4}$"
+        title="Enter month and year (e.g., June 2025)"
+        class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        required
+      />
+      <div class="flex flex-col col-span-1">
+        <input
+          type="number"
+          id="savings"
+          name="savings"
+          placeholder="Savings"
+          value="500"
+          class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-100 text-gray-600 cursor-not-allowed"
+        />
+        <p id="savings-in-words" class="text-xs text-blue-600 italic mt-1"></p>
+      </div>
+      <div class="flex flex-col col-span-1">
+        <input
+          type="number"
+          id="profit"
+          name="profit"
+          placeholder="Profit"
+          class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <p id="profit-in-words" class="text-xs text-blue-600 italic mt-1"></p>
+      </div>
+      <div class="flex flex-col col-span-1">
+        <input
+          type="number"
+          id="withdraw"
+          name="withdraw"
+          placeholder="Withdraw"
+          class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <p id="withdraw-in-words" class="text-xs text-blue-600 italic mt-1"></p>
+      </div>
+      <input
+        type="number"
+        id="total"
+        name="total"
+        placeholder="Total"
+        class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-100 text-gray-600 cursor-not-allowed"
+        readonly
+      />
+      <div class="flex flex-col col-span-1">
+        <input
+          type="number"
+          id="loan"
+          name="loan"
+          placeholder="Loan"
+          class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <p id="loan-in-words" class="text-xs text-blue-600 italic mt-1"></p>
+      </div>
+      <div class="flex flex-col col-span-1">
+        <input
+          type="number"
+          id="instalment"
+          name="instalment"
+          placeholder="Instalment"
+          value=""
+          class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+        />
+        <p
+          id="instalment-in-words"
+          class="text-xs text-blue-600 italic mt-1"
+        ></p>
+      </div>
+      <div class="flex flex-col col-span-1">
+        <input
+          type="number"
+          id="instalment_no"
+          name="instalment_no"
+          placeholder="Instalment No."
+          readonly
+          class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-100 text-gray-600 cursor-not-allowed" 
+        />
+        <p
+          id="instalment_no-in-words"
+          class="text-xs text-blue-600 italic mt-1"
+        ></p>
+      </div>
+      <input
+        type="number"
+        id="instalment_due"
+        name="instalment_due"
+        placeholder="Instalment Due"
+        class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-gray-100 text-gray-600 cursor-not-allowed"
+        readonly
+      />
+      <input
+        type="date"
+        id="receive_date"
+        name="receive_date"
+        class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+      <input
+        type="text"
+        id="receiver"
+        name="receiver"
+        placeholder="Receiver"
+        value="altaf"
+        class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+      <input
+        type="text"
+        id="message"
+        name="message"
+        placeholder="Message"
+        value="paid"
+        class="p-2 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500"
+      />
+      <input type="hidden" id="rowId" name="id" />
+      <input type="hidden" id="method" name="action" value="create">
+      <button type="submit" class="col-span-full bg-blue-600 text-white py-2 px-4 rounded hover:bg-blue-700 transition">Submit</button>
+    </form>
+    <div class="flex flex-col md:flex-row items-start md:items-center gap-4 mb-4 w-full">
+      <div class="relative w-full md:w-1/2">
+        <input type="text" id="search" placeholder="Search..." class="w-full p-2 border rounded"/>
+       <button id="clearSearch" class="absolute right-2 top-2 text-xl text-gray-500 hover:text-black hidden">×</button>
+      </div>
+      <div class="flex gap-2 w-full md:w-auto">
+        <input
+          type="text" id="lastTotalDisplay" class="w-full md:w-40 p-2 border rounded bg-gray-100 text-gray-700" readonly placeholder="Last Total" title="Last month's total"/>
+        <input type="text" id="lastLoanDisplay" class="w-full md:w-40 p-2 border rounded bg-gray-100 text-gray-700" readonly placeholder="Last Loan" title="Last non-zero loan"/>
+        <input type="text" id="lastInstDueDisplay" class="w-full md:w-40 p-2 border rounded bg-gray-100 text-gray-700" readonly placeholder="Last Instalment Due" title="Instalment Due for Last Loan"/>
+      </div>
+    </div>
+    <div class="overflow-auto">
+      <table class="table-auto w-full text-sm text-left border">
+        <thead class="bg-gray-200">
+          <tr>
+            <th>Month</th>
+            <th>Savings</th>
+            <th>Profit</th>
+            <th>Withdraw</th>
+            <th>Total</th>
+            <th>Loan</th>
+            <th>Instalment</th>
+            <th>Instalment No.</th>
+            <th>Instalment Due</th>
+            <th>Receive Date</th>
+            <th>Receiver</th>
+            <th>Message</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="data-table" class="[&>tr:hover]:bg-yellow-100 [&>tr:focus]:bg-yellow-200 cursor-pointer"></tbody>
+      </table>
+    </div>
+    <script>
+      const scriptURL =
+        "https://script.google.com/macros/s/AKfycbzuCpPWsem17a6L7VqN88eamrsts-NPR7Ao5yzqWjAujvvTjgRzl_FymLcrvXqyOC91yg/exec";
+        
+      const form = document.getElementById("savings-form");
+      const table = document.getElementById("data-table");
+      const total = document.getElementById("total");
+      const savings = document.getElementById("savings");
+      const profit = document.getElementById("profit");
+      const withdraw = document.getElementById("withdraw");
+      const inst = document.getElementById("instalment");
+      const instNo = document.getElementById("instalment_no");
+      const loan = document.getElementById("loan");
+      const instDue = document.getElementById("instalment_due");
+      const receiveDate = document.getElementById("receive_date");
+      const month = document.getElementById("month");
+      const search = document.getElementById("search");
+      const clearSearch = document.getElementById("clearSearch");
+
+      let isEditing = false; // <-- Add this
+
+      window.lastLoan = 0;
+
+      const now = new Date();
+      const monthsText = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
+      const defaultMonthYear = `${
+        monthsText[now.getMonth()]
+      } ${now.getFullYear()}`;
+      month.value = defaultMonthYear;
+      const offsetDate = new Date(new Date().getTime() + 6 * 60 * 60 * 1000)
+        .toISOString()
+        .split("T")[0];
+      receiveDate.value = offsetDate;
+
+      function updateInstAndNo() {
+      if (isEditing) return;
+
+      const currentInst = parseFloat(inst.value);
+      const currentLoan = parseFloat(loan.value);
+
+      if (!currentLoan || currentLoan <= 0 || !currentInst || currentInst <= 0) {
+        instNo.value = "";
+        instDue.value = "";
+        return;
+      }
+
+      const rows = Array.from(table.querySelectorAll("tr")).reverse(); // Latest first
+      let lastLoan = 0;
+      let loanIndex = -1;
+      let instalmentSum = 0;
+      let instalmentCount = 0;
+
+      // Step 1: Find the latest non-zero loan
+      for (let i = 0; i < rows.length; i++) {
+        const row = rows[i];
+        const loanVal = parseFloat(row.children[5]?.textContent) || 0;
+        if (loanVal > 0) {
+          lastLoan = loanVal;
+          loanIndex = i;
+          break;
+        }
+      }
+
+      if (loanIndex >= 0) {
+        // Step 2: Sum instalments AFTER this loan (rows BEFORE in reversed array)
+        for (let i = 0; i < loanIndex; i++) {
+          const instVal = parseFloat(rows[i].children[6]?.textContent) || 0;
+          if (instVal > 0) {
+            instalmentSum += instVal;
+            instalmentCount++;
+          }
+        }
+
+        const totalPaid = instalmentSum + currentInst;
+        const due = lastLoan - totalPaid;
+
+        instNo.value = instalmentCount + 1;
+        instDue.value = due > 0 ? due.toFixed(2) : "0.00";
+      } else {
+        instNo.value = 1;
+        instDue.value = (currentLoan - currentInst).toFixed(2);
+      }
+    }
+
+      [inst, loan].forEach((input) =>
+        input.addEventListener("input", updateInstAndNo)
+      );
+
+      [savings, profit, withdraw].forEach((input) => {
+        input.addEventListener("input", () => {
+          const s = parseFloat(savings.value) || 0;
+          const p = parseFloat(profit.value) || 0;
+          const w = parseFloat(withdraw.value) || 0;
+
+          let previousTotal = 0;
+          if (isEditing) {
+            // In edit mode, get previousTotal from the row BEFORE the current one
+            const rowId = document.getElementById("rowId").value;
+            const rows = Array.from(table.querySelectorAll("tr"));
+            const currentIndex = rows.findIndex(r => {
+              const monthCell = r.children[0]?.textContent.trim().toLowerCase();
+              const formattedMonth = month.value.trim().toLowerCase();
+              return monthCell === formattedMonth;
+            });
+
+            // Look for the *previous* row's total
+            for (let i = currentIndex + 1; i < rows.length; i++) {
+              const totalCell = rows[i]?.children[4];
+              if (totalCell) {
+                previousTotal = parseFloat(totalCell.textContent) || 0;
+                break;
+              }
+            }
+          } else {
+            // In create mode
+            const rows = Array.from(table.querySelectorAll("tr")).reverse();
+            const currentMonthValue = month.value.trim().toLowerCase();
+
+            for (let row of rows) {
+              const rowMonth = row.children[0]?.textContent?.trim()?.toLowerCase();
+              if (rowMonth && rowMonth !== currentMonthValue) {
+                const totalCell = row.children[4];
+                previousTotal = parseFloat(totalCell?.textContent) || 0;
+                break;
+              }
+            }
+          }
+
+          const calculatedTotal = previousTotal + s + p - w;
+          total.value = calculatedTotal.toFixed(2);
+        });
+      });
+
+      loan.addEventListener("input", () => {
+        const loanValue = parseInt(loan.value) || 0;
+        const inWords = numberToWords(loanValue);
+        document.getElementById("loan-in-words").textContent = loanValue
+          ? `${inWords}`
+          : "";
+      });
+      inst.addEventListener("input", () => {
+        const instValue = parseInt(inst.value) || 0;
+        const inWords = numberToWords(instValue);
+        document.getElementById("instalment-in-words").textContent = instValue
+          ? `${inWords}`
+          : "";
+      });
+      instNo.addEventListener("input", () => {
+        const instNoValue = parseInt(instNo.value) || 0;
+        const inWords = numberToWords(instNoValue);
+        document.getElementById("instalment_no-in-words").textContent =
+          instNoValue ? `${inWords}` : "";
+      });
+      savings.addEventListener("input", () => {
+        const savingsValue = parseInt(savings.value) || 0;
+        const inWords = numberToWords(savingsValue);
+        document.getElementById("savings-in-words").textContent = savingsValue
+          ? `${inWords}`
+          : "";
+      });
+      profit.addEventListener("input", () => {
+        const profitValue = parseInt(profit.value) || 0;
+        const inWords = numberToWords(profitValue);
+        document.getElementById("profit-in-words").textContent = profitValue
+          ? `${inWords}`
+          : "";
+      });
+      withdraw.addEventListener("input", () => {
+        const withdrawValue = parseInt(withdraw.value) || 0;
+        const inWords = numberToWords(withdrawValue);
+        document.getElementById("withdraw-in-words").textContent = withdrawValue
+          ? `${inWords}`
+          : "";
+      });
+      function numberToWords(num) {
+        const a = [
+          "",
+          "One",
+          "Two",
+          "Three",
+          "Four",
+          "Five",
+          "Six",
+          "Seven",
+          "Eight",
+          "Nine",
+          "Ten",
+          "Eleven",
+          "Twelve",
+          "Thirteen",
+          "Fourteen",
+          "Fifteen",
+          "Sixteen",
+          "Seventeen",
+          "Eighteen",
+          "Nineteen",
+        ];
+        const b = [
+          "",
+          "",
+          "Twenty",
+          "Thirty",
+          "Forty",
+          "Fifty",
+          "Sixty",
+          "Seventy",
+          "Eighty",
+          "Ninety",
+        ];
+        if (num === 0) return "Zero";
+        if (num > 99999999) return "Too large";
+        function convert(n) {
+          if (n < 20) return a[n];
+          if (n < 100)
+            return b[Math.floor(n / 10)] + (n % 10 ? " " + a[n % 10] : "");
+          if (n < 1000)
+            return (
+              a[Math.floor(n / 100)] +
+              " Hundred" +
+              (n % 100 ? " and " + convert(n % 100) : "")
+            );
+          if (n < 100000)
+            return (
+              convert(Math.floor(n / 1000)) +
+              " Thousand" +
+              (n % 1000 ? " " + convert(n % 1000) : "")
+            );
+          if (n < 10000000)
+            return (
+              convert(Math.floor(n / 100000)) +
+              " Lakh" +
+              (n % 100000 ? " " + convert(n % 100000) : "")
+            );
+          return (
+            convert(Math.floor(n / 10000000)) +
+            " Crore" +
+            (n % 10000000 ? " " + convert(n % 10000000) : "")
+          );
+        }
+        return convert(num);
+      }
+      function formatMonth(dateString) {
+        const date = new Date(dateString);
+        if (isNaN(date)) return dateString; // fallback if it's already text
+        const options = {
+          month: "long",
+          year: "numeric",
+          timeZone: "Asia/Dhaka",
+        };
+        return date.toLocaleDateString("en-US", options);
+      }
+      // function formatDateDDMMYYYY
+      function formatDateDDMMYYYY(dateStr) {
+        const cleanDateStr = dateStr.split("T")[0]; // removes anything after 'T'
+        const date = new Date(cleanDateStr);
+        if (isNaN(date)) return dateStr; // fallback
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
+      }
+      async function loadData() {
+        const res = await fetch(`${scriptURL}?action=read`);
+        let data = await res.json();
+        data.sort(
+          (a, b) => new Date(a.receive_date) - new Date(b.receive_date)
+        );
+        const unique = [];
+        const seen = new Set();
+        for (const row of data.reverse()) {
+          const key = row.month;
+          if (!seen.has(key)) {
+            seen.add(key);
+            unique.push(row);
+          }
+        }
+        unique.reverse(); // back to ascending
+        const toShow = unique; // or unique.slice(-12) if you want only 12 months
+
+          table.innerHTML = ""; // Clear old rows
+
+          toShow.forEach((row) => {
+            const tr = document.createElement("tr");
+            tr.className = "border-t";
+
+            const cells = [
+              formatMonth(row.month),
+              parseFloat(row.savings || 0).toFixed(2),
+              parseFloat(row.profit || 0).toFixed(2),
+              parseFloat(row.withdraw || 0).toFixed(2),
+              parseFloat(row.total || 0).toFixed(2),
+              parseFloat(row.loan || 0),
+              parseFloat(row.instalment || 0).toFixed(2),
+              parseFloat(row.instalment_no || 0),
+              parseFloat(row.instalment_due || 0).toFixed(2),
+              formatDateDDMMYYYY(row.receive_date),
+              row.receiver,
+              row.message
+            ];
+
+            cells.forEach((text) => {
+              const td = document.createElement("td");
+              td.textContent = text;
+              tr.appendChild(td);
+            });
+
+            const actionTd = document.createElement("td");
+
+            const editBtn = document.createElement("button");
+            editBtn.className = "text-blue-600 mr-2";
+            editBtn.textContent = "Edit";
+            editBtn.onclick = () => editRow(row);
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.className = "text-red-600";
+            deleteBtn.textContent = "Delete";
+            deleteBtn.onclick = () => deleteRow(row.id);
+
+            actionTd.appendChild(editBtn);
+            actionTd.appendChild(deleteBtn);
+            tr.appendChild(actionTd);
+
+            //table.appendChild(tr);
+            table.prepend(tr);
+
+          });
+
+        const last = toShow[toShow.length - 1];
+        window.lastTotal = parseFloat(last.total) || 0;
+        document.getElementById("lastTotalDisplay").value =
+          window.lastTotal.toFixed(2);
+        const lastLoanRow = [...toShow]
+          .reverse()
+          .find((r) => parseFloat(r.loan) > 0);
+          window.lastLoan = parseFloat(lastLoanRow?.loan || 0);
+        window.lastLoan = lastLoanRow ? parseFloat(lastLoanRow.loan) : 0;
+        document.getElementById("lastLoanDisplay").value =
+          window.lastLoan.toFixed(2);
+        const lastInstRow = [...toShow].reverse().find((r) => {
+          const i = parseFloat(r.instalment);
+          const n = parseInt(r.instalment_no);
+          return i > 0 && n > 0;
+        });
+        let lastInstDue = 0;
+        if (lastLoanRow && lastInstRow) {
+          const lastInst = parseFloat(lastInstRow.instalment) || 0;
+          const lastInstNo = parseInt(lastInstRow.instalment_no) || 0;
+          lastInstDue = window.lastLoan - lastInst * lastInstNo;
+        }
+        document.getElementById("lastInstDueDisplay").value =
+          lastInstDue.toFixed(2);
+      }
+      function editRow(row) {
+        isEditing = true;
+        document.getElementById("rowId").value = row.id;
+        total.removeAttribute("readonly");
+        const date = new Date(row.month);
+        const formattedMonth =
+          monthsText[date.getMonth()] + " " + date.getFullYear();
+        month.value = formattedMonth;
+        savings.value = row.savings;
+        profit.value = row.profit;
+        withdraw.value = row.withdraw;
+        total.value = row.total;
+        loan.value = row.loan;
+        inst.value = row.instalment;
+        instNo.value = row.instalment_no;
+        instDue.value = row.instalment_due;
+        receiveDate.value = formatDate(row.receive_date);
+        document.getElementById("receiver").value = row.receiver;
+        document.getElementById("message").value = row.message;
+        document.getElementById('method').value = 'update';
+        document.getElementById("lastTotalDisplay").value = row.total;
+        savings.dispatchEvent(new Event("input"));
+        //document.getElementById("lastTotalDisplay").value = getPreviousTotalFromTable(row);
+      }
+
+      function getPreviousTotalFromTable(currentRow) {
+        const rows = Array.from(table.querySelectorAll("tr")).reverse();
+        let foundCurrent = false;
+
+        for (let r of rows) {
+          const rowMonth = r.children[0]?.textContent?.trim()?.toLowerCase();
+          const currentMonth = formatMonth(currentRow.month).toLowerCase();
+          if (rowMonth === currentMonth) {
+            foundCurrent = true;
+            continue;
+          }
+
+          if (foundCurrent) {
+            return parseFloat(r.children[4]?.textContent) || 0;
+          }
+        }
+
+        return 0;
+      }
+
+      function formatDate(dateStr) {
+        const d = new Date(dateStr);
+        if (isNaN(d)) return ""; // fallback for invalid dates
+        const offset = d.getTime() + 6 * 60 * 60 * 1000; // Add GMT+6
+        return new Date(offset).toISOString().split("T")[0];
+      }
+      function deleteRow(id) {
+        fetch(`${scriptURL}?action=delete&id=${id}`).then(loadData);
+      }
+      search.addEventListener("input", () => {
+        const val = search.value.toLowerCase();
+        document.querySelectorAll("#data-table tr").forEach((row) => {
+          row.style.display = row.innerText.toLowerCase().includes(val)
+            ? ""
+            : "none";
+        });
+        clearSearch.classList.toggle("hidden", !val);
+      });
+      clearSearch.addEventListener("click", () => {
+        search.value = "";
+        search.dispatchEvent(new Event("input"));
+      });
+      // Highlight Rows
+      document.addEventListener("DOMContentLoaded", () => {
+        table.addEventListener("click", (e) => {
+          const clickedRow = e.target.closest("tr");
+          if (!clickedRow) return;
+      
+          // Remove highlight from all rows
+          [...table.querySelectorAll("tr")].forEach((row) =>
+            row.classList.remove("bg-yellow-200", "ring-2", "ring-yellow-400")
+          );
+      
+          // Add highlight to the selected row
+          clickedRow.classList.add("bg-yellow-200", "ring-2", "ring-yellow-400");
+        });
+      });
+
+        form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const method = document.getElementById('method').value;
+        formData.set('action', method);
+
+        const res = await fetch(scriptURL, { method: 'POST', body: formData });
+        const result = await res.json();
+
+        if (!result.success) {
+          alert(`Error: ${result.message}`);
+          return;
+        }
+        alert('Success!');
+        form.reset();
+        document.getElementById('method').value = 'create';
+        await loadData();
+        isEditing = false;
+      });
+        // Init
+        (async function initializeApp() {
+        await loadData();          // Load the table data from Google Sheets
+        updateInstAndNo();         // Update instalment fields based on fresh data
+      })();
+    </script>
+  </body>
+</html>
